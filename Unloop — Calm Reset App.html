@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unloop — Calm Reset</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            bgBase: '#18181b',      // Warm charcoal
+            bgCard: '#222226',      // Soft elevated slate
+            bgMuted: '#2b2b30',     // Subtle interactive surface
+            sage: '#9bb5a4',        // Muted sage
+            sageDark: '#2c3831',
+            amberSoft: '#d8b48a',   // Soft warm amber
+            lavender: '#b8b0d8',    // Muted lavender
+            textMain: '#eceae6',    // Soft off-white
+            textMuted: '#a09ea5',   // Warm muted grey
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom calm animations and tactile feedback */
+    body {
+      background-color: #18181b;
+      color: #eceae6;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Soft ambient background glow */
+    .ambient-glow {
+      position: fixed;
+      top: -15%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90vw;
+      max-width: 680px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(155, 181, 164, 0.08) 0%, rgba(184, 176, 216, 0.05) 45%, rgba(24, 24, 27, 0) 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Gentle breathing circle animation */
+    @keyframes calmBreath {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.72;
+        box-shadow: 0 0 28px rgba(155, 181, 164, 0.14);
+      }
+      50% {
+        transform: scale(1.14);
+        opacity: 0.95;
+        box-shadow: 0 0 54px rgba(155, 181, 164, 0.28);
+      }
+    }
+
+    .breathing-ring {
+      animation: calmBreath 8s ease-in-out infinite;
+    }
+
+    .breathing-paused {
+      animation-play-state: paused;
+    }
+
+    /* Fade transition between tabs */
+    @keyframes tabFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tab-panel {
+      animation: tabFadeIn 0.35s ease-out;
+    }
+
+    /* Ripple pop animation for Zen Grid */
+    @keyframes rippleBurst {
+      0% {
+        transform: scale(0.88);
+        opacity: 0.95;
+      }
+      50% {
+        transform: scale(1.06);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 0.9;
+      }
+    }
+
+    .ripple-active {
+      animation: rippleBurst 0.5s ease-out;
+    }
+
+    /* Vanish / Dissolve animation for thought dump */
+    @keyframes dissolveAway {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.97);
+        filter: blur(8px);
+      }
+    }
+
+    .dissolving {
+      animation: dissolveAway 1.1s ease forwards;
+      pointer-events: none;
+    }
+
+    /* Subtle card pop for generators */
+    @keyframes softPop {
+      0% { opacity: 0.4; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .soft-pop {
+      animation: softPop 0.35s ease-out;
+    }
+
+    /* Memory tile flip styling */
+    .memory-tile {
+      transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, opacity 0.3s ease;
+    }
+
+    .memory-tile:active {
+      transform: scale(0.94);
+    }
+
+    /* Custom subtle scrollbar */
+    textarea::-webkit-scrollbar {
+      width: 6px;
+    }
+    textarea::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    textarea::-webkit-scrollbar-thumb {
+      background-color: #3a3a42;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col justify-between">
+  <!-- Soft ambient backdrop -->
+  <div class="ambient-glow"></div>
+
+  <!-- Main App Wrapper -->
+  <div class="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-6 pb-28 sm:pb-12 flex-1 flex flex-col">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between mb-6 sm:mb-8">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-medium tracking-tight text-textMain flex items-center gap-2.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-sage opacity-90"></span>
+          Unloop
+        </h1>
+        <p class="text-xs sm:text-sm text-textMuted mt-1">No streaks. No pressure. Just a quiet pause.</p>
+      </div>
+
+      <!-- Subtle Mute / Sound Toggle -->
+      <button
+        id="soundToggleBtn"
+        type="button"
+        aria-label="Toggle gentle sound effects"
+        class="px-3 py-2 rounded-full bg-bgCard border border-white/5 hover:bg-bgMuted transition text-xs text-textMuted flex items-center gap-2 cursor-pointer"
+      >
+        <svg id="soundIconOn" class="w-4 h-4 text-sage" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"></path>
+        </svg>
+        <svg id="soundIconOff" class="w-4 h-4 text-textMuted hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"></path>
+        </svg>
+        <span id="soundLabel">Sound on</span>
+      </button>
+    </header>
+
+    <!-- Desktop / Tablet Top Navigation -->
+    <nav aria-label="Primary tools" class="hidden sm:flex items-center gap-2 p-1.5 rounded-2xl bg-bgCard border border-white/5 mb-7">
+      <button data-tab="delay" class="nav-btn flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition cursor-pointer bg-bgMuted text-textMain">
+        Delay Urge
+      </button>
+      <button data-tab="games" class="nav-btn flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition cursor-pointer text-textMuted hover:text-textMain">
+        Tap Games
+      </button>
+      <button data-tab="journal" class="nav-btn flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition cursor-pointer text-textMuted hover:text-textMain">
+        Let It Out
+      </button>
+      <button data-tab="shift" class="nav-btn flex-1 py-2.5 px-3 rounded-xl text-sm font-medium transition cursor-pointer text-textMuted hover:text-textMain">
+        Small Shift
+      </button>
+    </nav>
+
+    <!-- TAB 1: DELAY URGE -->
+    <section id="tab-delay" class="tab-panel flex flex-col gap-5">
+      <!-- Breathing & Timer Card -->
+      <div class="bg-bgCard border border-white/5 rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center shadow-lg shadow-black/10">
+        <!-- Quick Duration Presets -->
+        <div class="flex items-center gap-2 mb-7 bg-bgBase/70 p-1.5 rounded-full border border-white/5">
+          <button data-minutes="2" class="preset-btn px-4 py-1.5 rounded-full text-xs sm:text-sm transition cursor-pointer text-textMuted hover:text-textMain">2m</button>
+          <button data-minutes="5" class="preset-btn px-4 py-1.5 rounded-full text-xs sm:text-sm transition cursor-pointer text-textMuted hover:text-textMain">5m</button>
+          <button data-minutes="15" class="preset-btn px-4 py-1.5 rounded-full text-xs sm:text-sm transition cursor-pointer bg-sageDark text-sage font-medium">15m</button>
+        </div>
+
+        <!-- Soft Pulsing Breathing Ring -->
+        <div class="relative flex items-center justify-center w-48 h-48 sm:w-56 sm:h-56 mb-6">
+          <div id="breathRing" class="breathing-ring breathing-paused absolute inset-0 rounded-full bg-sage/10 border border-sage/30"></div>
+          <div class="relative z-10 flex flex-col items-center justify-center">
+            <span id="timerDisplay" class="text-4xl sm:text-5xl font-light tracking-wider text-textMain tabular-nums">15:00</span>
+            <span id="breathCue" class="text-xs text-sage mt-2 tracking-wide">Ready when you are</span>
+          </div>
+        </div>
+
+        <!-- Timer Controls -->
+        <div class="flex items-center gap-3 mb-6">
+          <button id="timerToggleBtn" type="button" class="px-7 py-2.5 rounded-full bg-sage text-bgBase font-medium text-sm hover:opacity-90 active:scale-95 transition cursor-pointer">
+            Start Pause
+          </button>
+          <button id="timerResetBtn" type="button" class="px-5 py-2.5 rounded-full bg-bgMuted text-textMuted hover:text-textMain text-sm transition cursor-pointer">
+            Reset
+          </button>
+        </div>
+
+        <p class="text-xs sm:text-sm text-textMuted max-w-md leading-relaxed">
+          If you still want to check when this ends, you can. Most urges peak and fade in minutes.
+        </p>
+      </div>
+
+      <!-- Interrupt the Loop Quick Reset Card -->
+      <div class="bg-bgCard border border-white/5 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex-1">
+          <span class="text-[11px] uppercase tracking-widest text-amberSoft font-medium">Interrupt the Loop</span>
+          <p id="interruptText" class="text-base sm:text-lg text-textMain mt-1.5 leading-snug">
+            Drink a full glass of cold water.
+          </p>
+        </div>
+        <button id="interruptBtn" type="button" class="shrink-0 px-5 py-2.5 rounded-2xl bg-bgMuted hover:bg-[#35353c] border border-white/5 text-sm text-amberSoft font-medium transition active:scale-95 cursor-pointer">
+          Another reset
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: TAP GAMES -->
+    <section id="tab-games" class="tab-panel hidden flex flex-col gap-5">
+      <!-- Sub-game Switcher -->
+      <div class="flex items-center justify-center gap-2">
+        <button id="gameTabRipple" type="button" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-bgCard border border-sage/40 text-sage transition cursor-pointer">
+          Zen Ripple Grid
+        </button>
+        <button id="gameTabMemory" type="button" class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-bgCard border border-white/5 text-textMuted hover:text-textMain transition cursor-pointer">
+          Relaxed Match Pairs
+        </button>
+      </div>
+
+      <!-- Game A: Zen Ripple / Bubble Pop Grid -->
+      <div id="game-ripple-view" class="bg-bgCard border border-white/5 rounded-3xl p-5 sm:p-7 flex flex-col items-center">
+        <div class="text-center mb-5">
+          <h2 class="text-base font-medium text-textMain">Zen Ripple Grid</h2>
+          <p class="text-xs text-textMuted mt-1">Tap any tile to hear a soft chime and shift the glow. No score, no ending.</p>
+        </div>
+
+        <div id="rippleGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-3 sm:gap-3.5 w-full max-w-md aspect-square sm:aspect-auto">
+          <!-- Tiles generated dynamically via JS -->
+        </div>
+
+        <button id="rippleClearBtn" type="button" class="mt-6 px-5 py-2 rounded-full bg-bgMuted text-xs text-textMuted hover:text-textMain transition cursor-pointer">
+          Soften all tiles
+        </button>
+      </div>
+
+      <!-- Game B: Relaxed 4x4 Memory Tile Match -->
+      <div id="game-memory-view" class="hidden bg-bgCard border border-white/5 rounded-3xl p-5 sm:p-7 flex flex-col items-center">
+        <div class="text-center mb-5">
+          <h2 class="text-base font-medium text-textMain">Match Pairs</h2>
+          <p class="text-xs text-textMuted mt-1">No timer, no move limit. Just quietly find the matching symbols.</p>
+        </div>
+
+        <div id="memoryGrid" class="grid grid-cols-4 gap-3 w-full max-w-sm">
+          <!-- Memory cards generated dynamically via JS -->
+        </div>
+
+        <div class="flex items-center justify-between w-full max-w-sm mt-6">
+          <span id="memoryStatus" class="text-xs text-sage">Take your time.</span>
+          <button id="memoryShuffleBtn" type="button" class="px-5 py-2 rounded-full bg-bgMuted text-xs text-textMain hover:bg-[#35353c] transition cursor-pointer">
+            Shuffle
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LET IT OUT (VANISHING THOUGHT DUMP) -->
+    <section id="tab-journal" class="tab-panel hidden flex flex-col gap-5">
+      <div class="bg-bgCard border border-white/5 rounded-3xl p-5 sm:p-7 flex flex-col gap-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-[11px] uppercase tracking-widest text-lavender font-medium">Vanishing Thought Dump</span>
+            <p id="journalPrompt" class="text-sm sm:text-base text-textMain mt-1 leading-relaxed">
+              What am I actually hoping to find if I check right now?
+            </p>
+          </div>
+        </div>
+
+        <textarea
+          id="thoughtInput"
+          rows="7"
+          placeholder="Type out whatever you're looping on, angry about, or wish you could say. Nothing is saved or sent anywhere..."
+          class="w-full rounded-2xl bg-bgBase/80 border border-white/5 focus:border-lavender/40 focus:outline-none p-4 text-sm sm:text-base text-textMain placeholder:text-textMuted/60 leading-relaxed resize-none transition"
+        ></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button
+            id="promptCycleBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-2xl bg-bgMuted hover:bg-[#35353c] text-xs sm:text-sm text-lavender font-medium transition cursor-pointer"
+          >
+            Prompt Me
+          </button>
+
+          <button
+            id="clearLetGoBtn"
+            type="button"
+            class="px-6 py-2.5 rounded-2xl bg-sageDark border border-sage/30 text-xs sm:text-sm text-sage font-medium hover:bg-sage/20 active:scale-95 transition cursor-pointer"
+          >
+            Clear &amp; Let Go
+          </button>
+        </div>
+
+        <p id="vanishMessage" class="text-xs text-center text-textMuted h-4 transition-opacity opacity-0">
+          Letting it vanish into thin air. You don't have to carry that right now.
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 4: SMALL SHIFT (MICRO-PICKER) -->
+    <section id="tab-shift" class="tab-panel hidden flex flex-col gap-5">
+      <div class="bg-bgCard border border-white/5 rounded-3xl p-7 sm:p-10 flex flex-col items-center text-center">
+        <span class="text-[11px] uppercase tracking-widest text-amberSoft font-medium mb-4">Zero-Effort Micro-Shift</span>
+
+        <div class="w-full min-h-[140px] flex items-center justify-center rounded-2xl bg-bgBase/70 border border-white/5 px-6 py-8 mb-6">
+          <p id="shiftText" class="text-lg sm:text-xl text-textMain font-light leading-relaxed">
+            Open a window for 2 minutes and listen to the outside air.
+          </p>
+        </div>
+
+        <button
+          id="pickShiftBtn"
+          type="button"
+          class="px-7 py-3 rounded-full bg-amberSoft/90 text-bgBase font-medium text-sm hover:bg-amberSoft active:scale-95 transition cursor-pointer"
+        >
+          Pick one for me
+        </button>
+
+        <p class="text-xs text-textMuted mt-5 max-w-sm">
+          If this one feels like too much right now, just tap again until something feels slightly easier.
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav aria-label="Mobile navigation" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-bgCard/95 backdrop-blur-md border-t border-white/5 px-2 py-2 flex items-center justify-around">
+    <button data-tab="delay" class="nav-btn-mobile flex-1 py-2 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium text-sage transition cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path stroke-linecap="round" d="M12 7v5l3 2"></path>
+      </svg>
+      <span>Delay</span>
+    </button>
+    <button data-tab="games" class="nav-btn-mobile flex-1 py-2 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium text-textMuted transition cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="6" height="6" rx="1.5"></rect>
+        <rect x="14" y="4" width="6" height="6" rx="1.5"></rect>
+        <rect x="4" y="14" width="6" height="6" rx="1.5"></rect>
+        <rect x="14" y="14" width="6" height="6" rx="1.5"></rect>
+      </svg>
+      <span>Tap</span>
+    </button>
+    <button data-tab="journal" class="nav-btn-mobile flex-1 py-2 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium text-textMuted transition cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"></path>
+      </svg>
+      <span>Let Out</span>
+    </button>
+    <button data-tab="shift" class="nav-btn-mobile flex-1 py-2 rounded-xl flex flex-col items-center gap-1 text-[11px] font-medium text-textMuted transition cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.364-6.364l-2.121 2.121M7.757 16.243l-2.121 2.121m12.728 0l-2.121-2.121M7.757 7.757L5.636 5.636"></path>
+      </svg>
+      <span>Shift</span>
+    </button>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. GENTLE WEB AUDIO SYNTHESIZER (Zero external audio files)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Soft pentatonic chime frequencies for calming tones
+    const CALM_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
+
+    function playSoftTone(freq = 329.63, duration = 0.7, volume = 0.06) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      } catch (err) {
+        // Silently ignore audio errors on restricted environments
+      }
+    }
+
+    // Sound Toggle Button
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundIconOn = document.getElementById('soundIconOn');
+    const soundIconOff = document.getElementById('soundIconOff');
+    const soundLabel = document.getElementById('soundLabel');
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundIconOn.classList.toggle('hidden', !soundEnabled);
+      soundIconOff.classList.toggle('hidden', soundEnabled);
+      soundLabel.textContent = soundEnabled ? 'Sound on' : 'Muted';
+      if (soundEnabled) playSoftTone(392, 0.4, 0.05);
+    });
+
+    // =========================================================================
+    // 2. TAB NAVIGATION (Desktop + Mobile)
+    // =========================================================================
+    const tabs = ['delay', 'games', 'journal', 'shift'];
+
+    function switchTab(tabName) {
+      tabs.forEach((t) => {
+        const panel = document.getElementById(`tab-${t}`);
+        if (panel) {
+          panel.classList.toggle('hidden', t !== tabName);
+        }
+      });
+
+      // Desktop nav styling
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-bgMuted', active);
+        btn.classList.toggle('text-textMain', active);
+        btn.classList.toggle('text-textMuted', !active);
+      });
+
+      // Mobile nav styling
+      document.querySelectorAll('.nav-btn-mobile').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-sage', active);
+        btn.classList.toggle('text-textMuted', !active);
+      });
+    }
+
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================================
+    // 3. TAB 1: DELAY URGE TIMER & RESET CARDS
+    // =========================================================================
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerToggleBtn = document.getElementById('timerToggleBtn');
+    const timerResetBtn = document.getElementById('timerResetBtn');
+    const breathRing = document.getElementById('breathRing');
+    const breathCue = document.getElementById('breathCue');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+
+    let selectedMinutes = 15;
+    let remainingSeconds = selectedMinutes * 60;
+    let timerInterval = null;
+    let breathInterval = null;
+    let isRunning = false;
+
+    function formatTime(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = formatTime(remainingSeconds);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      clearInterval(breathInterval);
+      timerInterval = null;
+      breathInterval = null;
+      isRunning = false;
+      timerToggleBtn.textContent = 'Start Pause';
+      breathRing.classList.add('breathing-paused');
+    }
+
+    function startTimer() {
+      if (remainingSeconds <= 0) remainingSeconds = selectedMinutes * 60;
+      isRunning = true;
+      timerToggleBtn.textContent = 'Pause';
+      breathRing.classList.remove('breathing-paused');
+
+      // Alternate gentle breath cue every 4 seconds
+      let inhale = true;
+      breathCue.textContent = 'Breathe in slowly...';
+      breathInterval = setInterval(() => {
+        inhale = !inhale;
+        breathCue.textContent = inhale ? 'Breathe in slowly...' : 'Let your shoulders drop...';
+      }, 4000);
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateTimerUI();
+        if (remainingSeconds <= 0) {
+          stopTimer();
+          breathCue.textContent = 'Pause complete. Check in with yourself.';
+          playSoftTone(329.63, 1.4, 0.07);
+        }
+      }, 1000);
+    }
+
+    timerToggleBtn.addEventListener('click', () => {
+      if (isRunning) {
+        stopTimer();
+        breathCue.textContent = 'Paused';
+      } else {
+        playSoftTone(261.63, 0.5, 0.04);
+        startTimer();
+      }
+    });
+
+    timerResetBtn.addEventListener('click', () => {
+      stopTimer();
+      remainingSeconds = selectedMinutes * 60;
+      updateTimerUI();
+      breathCue.textContent = 'Ready when you are';
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stopTimer();
+        selectedMinutes = parseInt(btn.dataset.minutes, 10);
+        remainingSeconds = selectedMinutes * 60;
+        updateTimerUI();
+        breathCue.textContent = 'Ready when you are';
+
+        presetBtns.forEach((b) => {
+          b.classList.remove('bg-sageDark', 'text-sage', 'font-medium');
+          b.classList.add('text-textMuted');
+        });
+        btn.classList.add('bg-sageDark', 'text-sage', 'font-medium');
+        btn.classList.remove('text-textMuted');
+      });
+    });
+
+    // Interrupt the Loop Cards
+    const INTERRUPT_RESETS = [
+      'Drink a full glass of cold water.',
+      'Move to a different room or seat.',
+      'Look out the window at the furthest thing you can see.',
+      'Wash your face with cool water.',
+      'Put your phone in another room for 5 minutes.',
+      'Unclench your jaw and drop your shoulders away from your ears.',
+      'Stretch your arms overhead and exhale slowly through your mouth.',
+      'Name 3 quiet sounds you can hear right now.'
+    ];
+    let interruptIndex = 0;
+    const interruptText = document.getElementById('interruptText');
+    const interruptBtn = document.getElementById('interruptBtn');
+
+    interruptBtn.addEventListener('click', () => {
+      interruptIndex = (interruptIndex + 1) % INTERRUPT_RESETS.length;
+      interruptText.classList.remove('soft-pop');
+      void interruptText.offsetWidth; // trigger reflow
+      interruptText.textContent = INTERRUPT_RESETS[interruptIndex];
+      interruptText.classList.add('soft-pop');
+      playSoftTone(392, 0.35, 0.035);
+    });
+
+    // =========================================================================
+    // 4. TAB 2: TAP GAMES (ZEN RIPPLE GRID & MATCH PAIRS)
+    // =========================================================================
+    const gameTabRipple = document.getElementById('gameTabRipple');
+    const gameTabMemory = document.getElementById('gameTabMemory');
+    const rippleView = document.getElementById('game-ripple-view');
+    const memoryView = document.getElementById('game-memory-view');
+
+    gameTabRipple.addEventListener('click', () => {
+      rippleView.classList.remove('hidden');
+      memoryView.classList.add('hidden');
+      gameTabRipple.classList.add('border-sage/40', 'text-sage');
+      gameTabRipple.classList.remove('border-white/5', 'text-textMuted');
+      gameTabMemory.classList.remove('border-sage/40', 'text-sage');
+      gameTabMemory.classList.add('border-white/5', 'text-textMuted');
+    });
+
+    gameTabMemory.addEventListener('click', () => {
+      memoryView.classList.remove('hidden');
+      rippleView.classList.add('hidden');
+      gameTabMemory.classList.add('border-sage/40', 'text-sage');
+      gameTabMemory.classList.remove('border-white/5', 'text-textMuted');
+      gameTabRipple.classList.remove('border-sage/40', 'text-sage');
+      gameTabRipple.classList.add('border-white/5', 'text-textMuted');
+    });
+
+    // --- Game A: Zen Ripple Grid ---
+    const rippleGrid = document.getElementById('rippleGrid');
+    const rippleClearBtn = document.getElementById('rippleClearBtn');
+    const RIPPLE_COLORS = [
+      'rgba(43, 43, 48, 0.9)',        // resting slate
+      'rgba(155, 181, 164, 0.38)',    // muted sage
+      'rgba(184, 176, 216, 0.38)',    // soft lavender
+      'rgba(216, 180, 138, 0.38)'     // warm amber
+    ];
+
+    function buildRippleGrid() {
+      rippleGrid.innerHTML = '';
+      const totalTiles = 20;
+      for (let i = 0; i < totalTiles; i++) {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.dataset.colorIndex = '0';
+        tile.setAttribute('aria-label', 'Ripple tile');
+        tile.className = 'h-14 sm:h-16 rounded-2xl border border-white/5 transition-all duration-300 cursor-pointer focus:outline-none';
+        tile.style.backgroundColor = RIPPLE_COLORS[0];
+
+        tile.addEventListener('click', () => {
+          const nextIdx = (parseInt(tile.dataset.colorIndex, 10) + 1) % RIPPLE_COLORS.length;
+          tile.dataset.colorIndex = String(nextIdx);
+          tile.style.backgroundColor = RIPPLE_COLORS[nextIdx];
+          tile.classList.remove('ripple-active');
+          void tile.offsetWidth;
+          tile.classList.add('ripple-active');
+
+          const note = CALM_NOTES[(i + nextIdx) % CALM_NOTES.length];
+          playSoftTone(note, 0.65, 0.05);
+        });
+
+        rippleGrid.appendChild(tile);
+      }
+    }
+
+    rippleClearBtn.addEventListener('click', () => {
+      rippleGrid.querySelectorAll('button').forEach((tile) => {
+        tile.dataset.colorIndex = '0';
+        tile.style.backgroundColor = RIPPLE_COLORS[0];
+      });
+      playSoftTone(261.63, 0.6, 0.04);
+    });
+
+    buildRippleGrid();
+
+    // --- Game B: Relaxed 4x4 Match Pairs ---
+    const memoryGrid = document.getElementById('memoryGrid');
+    const memoryStatus = document.getElementById('memoryStatus');
+    const memoryShuffleBtn = document.getElementById('memoryShuffleBtn');
+
+    const MEMORY_SYMBOLS = ['🌿', '🌙', '☁️', '🕯️', '🍃', '✨', '🌊', '🫧'];
+    let flippedTiles = [];
+    let matchedCount = 0;
+    let lockBoard = false;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildMemoryGame() {
+      memoryGrid.innerHTML = '';
+      flippedTiles = [];
+      matchedCount = 0;
+      lockBoard = false;
+      memoryStatus.textContent = 'Take your time.';
+
+      const deck = shuffleArray([...MEMORY_SYMBOLS, ...MEMORY_SYMBOLS]);
+
+      deck.forEach((symbol) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.dataset.symbol = symbol;
+        card.dataset.flipped = 'false';
+        card.dataset.matched = 'false';
+        card.className = 'memory-tile h-16 sm:h-20 rounded-2xl bg-bgMuted border border-white/5 flex items-center justify-center text-2xl cursor-pointer select-none focus:outline-none';
+        card.textContent = '';
+
+        card.addEventListener('click', () => {
+          if (lockBoard || card.dataset.flipped === 'true' || card.dataset.matched === 'true') return;
+
+          card.dataset.flipped = 'true';
+          card.textContent = symbol;
+          card.classList.add('bg-bgBase', 'border-sage/40');
+          card.classList.remove('bg-bgMuted');
+          playSoftTone(329.63, 0.3, 0.04);
+
+          flippedTiles.push(card);
+
+          if (flippedTiles.length === 2) {
+            const [first, second] = flippedTiles;
+            if (first.dataset.symbol === second.dataset.symbol) {
+              first.dataset.matched = 'true';
+              second.dataset.matched = 'true';
+              first.classList.add('border-sage/60', 'opacity-75');
+              second.classList.add('border-sage/60', 'opacity-75');
+              flippedTiles = [];
+              matchedCount++;
+              playSoftTone(440, 0.6, 0.05);
+
+              if (matchedCount === MEMORY_SYMBOLS.length) {
+                memoryStatus.textContent = 'All pairs matched. Nice quiet focus.';
+              }
+            } else {
+              lockBoard = true;
+              setTimeout(() => {
+                first.dataset.flipped = 'false';
+                second.dataset.flipped = 'false';
+                first.textContent = '';
+                second.textContent = '';
+                first.classList.remove('bg-bgBase', 'border-sage/40');
+                second.classList.remove('bg-bgBase', 'border-sage/40');
+                first.classList.add('bg-bgMuted');
+                second.classList.add('bg-bgMuted');
+                flippedTiles = [];
+                lockBoard = false;
+              }, 750);
+            }
+          }
+        });
+
+        memoryGrid.appendChild(card);
+      });
+    }
+
+    memoryShuffleBtn.addEventListener('click', () => {
+      buildMemoryGame();
+      playSoftTone(293.66, 0.4, 0.04);
+    });
+
+    buildMemoryGame();
+
+    // =========================================================================
+    // 5. TAB 3: LET IT OUT (VANISHING THOUGHT DUMP)
+    // =========================================================================
+    const thoughtInput = document.getElementById('thoughtInput');
+    const clearLetGoBtn = document.getElementById('clearLetGoBtn');
+    const promptCycleBtn = document.getElementById('promptCycleBtn');
+    const journalPrompt = document.getElementById('journalPrompt');
+    const vanishMessage = document.getElementById('vanishMessage');
+
+    const CLOSURE_PROMPTS = [
+      'What am I actually hoping to find if I check right now?',
+      'How did I feel 5 minutes after the last time I checked?',
+      'What is one small neutral thing I can do next?',
+      'If a close friend was looping on this, what gentle thing would I tell them?',
+      'What does my body feel like right now (jaw, shoulders, stomach)?'
+    ];
+    let promptIdx = 0;
+
+    promptCycleBtn.addEventListener('click', () => {
+      promptIdx = (promptIdx + 1) % CLOSURE_PROMPTS.length;
+      journalPrompt.classList.remove('soft-pop');
+      void journalPrompt.offsetWidth;
+      journalPrompt.textContent = CLOSURE_PROMPTS[promptIdx];
+      journalPrompt.classList.add('soft-pop');
+      playSoftTone(392, 0.35, 0.03);
+    });
+
+    clearLetGoBtn.addEventListener('click', () => {
+      if (!thoughtInput.value.trim()) {
+        vanishMessage.textContent = 'Already clear. Take a slow breath.';
+        vanishMessage.classList.remove('opacity-0');
+        setTimeout(() => vanishMessage.classList.add('opacity-0'), 2500);
+        return;
+      }
+
+      thoughtInput.classList.add('dissolving');
+      playSoftTone(261.63, 1.0, 0.045);
+
+      setTimeout(() => {
+        thoughtInput.value = '';
+        thoughtInput.classList.remove('dissolving');
+        vanishMessage.textContent = 'Let it vanish into thin air. You don’t have to feed that loop.';
+        vanishMessage.classList.remove('opacity-0');
+        setTimeout(() => vanishMessage.classList.add('opacity-0'), 3200);
+      }, 1050);
+    });
+
+    // =========================================================================
+    // 6. TAB 4: SMALL SHIFT (MICRO-PICKER)
+    // =========================================================================
+    const shiftText = document.getElementById('shiftText');
+    const pickShiftBtn = document.getElementById('pickShiftBtn');
+
+    const MICRO_SHIFTS = [
+      'Put on a comfort show you have already seen before.',
+      'Open a window for 2 minutes and listen to the outside air.',
+      'Drink something warm or ice cold.',
+      'Take a 10-minute horizontal break with no phone.',
+      'Snap a photo of something interesting nearby.',
+      'Put on one calm instrumental song and stare at the ceiling.',
+      'Change from your bed to the couch (or vice versa).',
+      'Grab a simple snack you do not have to cook.',
+      'Wash your hands with warm water slowly.'
+    ];
+    let lastShiftIdx = 0;
+
+    pickShiftBtn.addEventListener('click', () => {
+      let nextIdx = lastShiftIdx;
+      while (nextIdx === lastShiftIdx) {
+        nextIdx = Math.floor(Math.random() * MICRO_SHIFTS.length);
+      }
+      lastShiftIdx = nextIdx;
+
+      shiftText.classList.remove('soft-pop');
+      void shiftText.offsetWidth;
+      shiftText.textContent = MICRO_SHIFTS[nextIdx];
+      shiftText.classList.add('soft-pop');
+      playSoftTone(CALM_NOTES[nextIdx % CALM_NOTES.length], 0.5, 0.04);
+    });
+
+    // Ensure initial render
+    window.addEventListener('load', () => {
+      updateTimerUI();
+    });
+  </script>
+</body>
+</html>
